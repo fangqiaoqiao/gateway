@@ -1,0 +1,22 @@
+server:
+  port: 10080  # 网关端口:cite[2]
+
+spring:
+  application:
+    name: agile-gateway  # 网关服务名
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true  # 启用服务发现:cite[8]:cite[10]
+          lowerCaseServiceId: true  # 服务ID小写:cite[10]
+      # 路由配置已通过服务发现自动生成，无需静态配置
+      
+    zookeeper:
+      connect-string: ${SPRING_ZOOKEEPER_CONNECT:localhost}:2181  # ZK地址:cite[8]
+      session-timeout: 150000 # 单位毫秒，建议设置为15000（15秒）
+      connection-timeout: 100000 # 单位毫秒，建议设置为10000（10秒）
+      discovery:
+        enabled: true
+        prefer-ip-address: true
+        ip-address: ${spring.cloud.client.ip-address}
