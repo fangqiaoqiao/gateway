@@ -1,22 +1,40 @@
 server:
-  port: 10080  # 网关端口:cite[2]
+  port: 10080
 
 spring:
   application:
-    name: agile-gateway  # 网关服务名
+    name: agile-gateway
   cloud:
     gateway:
       discovery:
         locator:
-          enabled: true  # 启用服务发现:cite[8]:cite[10]
-          lowerCaseServiceId: true  # 服务ID小写:cite[10]
-      # 路由配置已通过服务发现自动生成，无需静态配置
-      
+          enabled: true
+          lowerCaseServiceId: true
+          # 重要：使用服务名（而非实例IP）构建转发 URL
+          url-expression: "'lb://'+serviceId"
+      # 全局 HTTP 客户端配置（推荐）
+      httpclient:
+        connect-timeout: 5000   # 5秒连接超时
+        response-timeout: 10s   # 10秒响应超时
     zookeeper:
-      connect-string: ${SPRING_ZOOKEEPER_CONNECT:localhost}:2181  # ZK地址:cite[8]
-      session-timeout: 150000 # 单位毫秒，建议设置为15000（15秒）
-      connection-timeout: 100000 # 单位毫秒，建议设置为10000（10秒）
+      connect-string: ${SPRING_ZOOKEEPER_CONNECT:localhost}:2181
+      session-timeout: 15000     # 15秒（单位毫秒）
+      connection-timeout: 10000  # 10秒
       discovery:
+        register: false   # 禁止网关自身注册到 ZK
         enabled: true
+        # 注册到 ZK 时使用 IP（保持原样，但不会影响转发）
         prefer-ip-address: true
-        ip-address: ${spring.cloud.client.ip-address}
+        ip-address: ${spring.cloud.client.ip-address:}
+
+# 可选：开启 Spring Cloud LoadBalancer 的缓存（提升性能）
+spring.cloud.loadbalancer.cache.enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: gateway
+  endpoint:
+    gateway:
+      enabled: true
